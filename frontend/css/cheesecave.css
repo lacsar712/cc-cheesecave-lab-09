@@ -1,0 +1,34 @@
+/* 奶酪成熟窖 */
+:root{
+  --bg:#f4efe6;--panel:#fffaf3;--accent:#8a6a45;--text:#2c241c;--muted:#7a6a58;--line:#d9cdb8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.card-head{display:flex;justify-content:space-between;align-items:center}
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+input,button,select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#00000022;color:var(--text)}
+button{cursor:pointer;background:var(--accent);color:#1a120c;border:none;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.flash{padding:8px 10px;border-radius:8px;background:#00000033;margin:8px 0}
+.flash.err{background:#5a2a2a88}
+.hidden{display:none}
+.mono{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.chip.ok{border-color:var(--accent);color:var(--accent)}
+.chip.warn{border-color:#d08a5a;color:#d08a5a}
+.login-shell{min-height:100vh;display:grid!important;grid-template-columns:1fr!important;place-items:center}
+.login-card{width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.login-card h1{margin:0 0 8px;font-size:1.55rem}
+.login-card form{display:grid;gap:12px;margin-top:18px}
+.can-main,.page-main{padding:18px 22px;max-width:1100px}
+
+.nav-bottom{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);z-index:5}
+.nav-bottom a{padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:12px}
+.nav-bottom a.active{border-color:var(--accent);color:var(--accent)}
+.main-pad{padding-bottom:72px}
+.brand{font-weight:700;color:var(--accent);margin-right:8px}
+

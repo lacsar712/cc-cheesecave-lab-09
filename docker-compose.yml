@@ -1,0 +1,22 @@
+name: cc-cheesecave-lab-cheesecave-09
+services:
+  cheesecave:
+    build: ./backend
+    container_name: cc-cheesecave-lab-cheesecave-09
+    ports: ["14108:14100"]
+    volumes:
+      - cheesecave_sqlite:/data
+      - ./frontend:/app/frontend:ro
+    environment:
+      CHEESECAVE_DATA: /data
+      CHEESECAVE_PORT: "14100"
+      PYTHONPATH: /app/backend
+      LAB_FRONTEND: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:14100/login', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+volumes:
+  cheesecave_sqlite:
