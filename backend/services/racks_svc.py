@@ -1,22 +1,96 @@
 # -*- coding: utf-8 -*-
-"""奶酪成熟窖 · 上架入窖（扣留匣/铅封/放行证/F0/渥堆/轧染 禁同骨）。"""
+"""奶酪成熟窖 · 上架入窖（温区改绑双写域入口；扣留匣/铅封/放行证/F0/渥堆/轧染 禁同骨）。"""
 from __future__ import annotations
 
 from typing import Any
 
 from db import audit, connect, now_iso
+from services import zone_svc
+
+
+def _enrich_zone(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """列表停双挂：把审计联查的同码状态挂到每行；broken 行 zone_green=False。"""
+    try:
+        states = zone_svc.list_rack_zone_states()
+    except Exception:
+        states = {}
+    for it in rows:
+        st = states.get(str(it.get("rack_no")))
+        if st:
+            it["zone_state"] = st["zone_state"]
+            it["zone_code"] = st["zone_code"]
+            it["codes"] = st["codes"]
+            it["zone_codes"] = st["zone_codes"]
+            it["zone_green"] = st["zone_green"]
+            it["zone_summary"] = st["zone_summary"]
+        else:
+            it["zone_state"] = "unbound"
+            it["zone_code"] = None
+            it["codes"] = []
+            it["zone_codes"] = []
+            it["zone_green"] = False
+            it["zone_summary"] = "尚未建立温区绑定"
+    return rows
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute("SELECT * FROM cave_rack ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-    return [dict(r) for r in rows]
+    return _enrich_zone([dict(r) for r in rows])
 
 
 def get_item(item_id: int) -> dict[str, Any] | None:
     with connect() as conn:
         r = conn.execute("SELECT * FROM cave_rack WHERE id=?", (item_id,)).fetchone()
     return dict(r) if r else None
+
+
+def get_detail(item_id: int) -> dict[str, Any] | None:
+    """详情：主表行 + 温区审计联查视图（含缺解绑拒因/审计链/凭证）。"""
+    item = get_item(item_id)
+    if not item:
+        return None
+    item = _enrich_zone([item])[0]
+    try:
+        item["zone"] = zone_svc.rack_zone_view(item["rack_no"])
+    except zone_svc.ZoneRejected:
+        item["zone"] = None
+    return item
+
+
+# ---- 温区改绑写口（统一委托 zone_svc；HTTP 路由与本模块同码） ----
+def zone_catalog() -> list[dict[str, Any]]:
+    return zone_svc.list_catalog()
+
+
+def zone_audit(ref: str = "") -> dict[str, Any]:
+    return zone_svc.joint_audit_report(ref or None)
+
+
+def zone_view(ref: Any) -> dict[str, Any]:
+    return zone_svc.rack_zone_view(ref)
+
+
+def bind_zone(payload: dict[str, Any], actor: str) -> dict[str, Any]:
+    return zone_svc.initial_bind(payload, actor)
+
+
+def change_zone(payload: dict[str, Any], actor: str) -> dict[str, Any]:
+    """甲路径改温：同事务新绑 + 旧区解绑审计；缺解绑整笔拒写。"""
+    return zone_svc.change_zone_alpha(payload, actor)
+
+
+def create_zone_intent(payload: dict[str, Any], actor: str) -> dict[str, Any]:
+    """乙路径改温意图：审计账册 + 独立凭证，正式零增。"""
+    return zone_svc.create_zone_intent(payload, actor)
+
+
+def list_zone_vouchers(status: str | None = None) -> list[dict[str, Any]]:
+    return zone_svc.list_vouchers(status)
+
+
+def promote_zone_voucher(voucher_no: str, actor: str) -> dict[str, Any]:
+    return zone_svc.promote_voucher(voucher_no, actor)
 
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:

@@ -18,7 +18,7 @@ def rule_milks_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'milk_tank',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"鲜奶收罐当前态={status}；主链={CHAIN}",
     }
 
 def rule_milks_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -42,7 +42,7 @@ def rule_curds_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'curd_cut',
         "status": status,
         "default_status": '试凝',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"凝乳切割当前态={status}；主链={CHAIN}",
     }
 
 def rule_curds_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -66,7 +66,7 @@ def rule_presses_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'press_form',
         "status": status,
         "default_status": '待压',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"压榨成型当前态={status}；主链={CHAIN}",
     }
 
 def rule_presses_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -90,7 +90,7 @@ def rule_brines_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'brine_bath',
         "status": status,
         "default_status": '未满',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"盐渍当前态={status}；主链={CHAIN}",
     }
 
 def rule_brines_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -114,7 +114,7 @@ def rule_racks_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'cave_rack',
         "status": status,
         "default_status": '待上架',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"上架入窖当前态={status}；主链={CHAIN}",
     }
 
 def rule_racks_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -138,7 +138,7 @@ def rule_flips_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'flip_patrol',
         "status": status,
         "default_status": '未齐',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"翻转巡检当前态={status}；主链={CHAIN}",
     }
 
 def rule_flips_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -162,7 +162,7 @@ def rule_ripenings_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'ripen_judge',
         "status": status,
         "default_status": '未判',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"成熟终点当前态={status}；主链={CHAIN}",
     }
 
 def rule_ripenings_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -186,7 +186,7 @@ def rule_crates_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'crate_seal',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"出窖封箱当前态={status}；主链={CHAIN}",
     }
 
 def rule_crates_blockers(row: dict[str, Any] | None = None) -> list[str]:

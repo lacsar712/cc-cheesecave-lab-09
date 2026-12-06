@@ -32,3 +32,17 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .main-pad{padding-bottom:72px}
 .brand{font-weight:700;color:var(--accent);margin-right:8px}
 
+/* ===== 温区改绑双写域（cheesecave-09） ===== */
+.chip.code{border-color:#b3402f;color:#b3402f;background:#b3402f1a;font-weight:700}
+.code-text{color:#b3402f}
+.zone-row{padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.7}
+.zone-row .chip{margin-right:6px;white-space:nowrap}
+.detail-head{font-size:14px;line-height:1.6}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row label{flex:1;min-width:220px}
+#zone-result{max-height:340px;overflow:auto;background:#00000014;border:1px solid var(--line);border-radius:8px;padding:10px;margin:0}
+#data-table,#zone-audit-box,#voucher-box{overflow-x:auto}
+#voucher-box table button{padding:4px 14px;font-size:12px;border-radius:6px}
+#voucher-box .mono{font-size:11px}
+h3{color:var(--accent)}
+

@@ -4,7 +4,20 @@
   const title = "成熟终点";
   async function refresh() {
     const rows = await CC.get(api);
-    CC.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "note"]);
+    // 成熟页不改温，但按 rack_no 关联温区审计联查状态，显示同码徽（与列表/详情/队列同源）
+    let zoneMap = {};
+    try {
+      const racks = await CC.get("/api/racks");
+      (racks.items || []).forEach((r) => { zoneMap[r.rack_no] = r; });
+    } catch (_) { zoneMap = {}; }
+    const enriched = (rows.items || []).map((r) => {
+      const z = zoneMap[r.rack_no] || {};
+      return Object.assign({}, r, {
+        zone_state: z.zone_state, zone_code: z.zone_code, codes: z.codes,
+        zone_codes: z.zone_codes, zone_green: z.zone_green, zone_summary: z.zone_summary,
+      });
+    });
+    CC.renderZoneTable(document.getElementById("data-table"), enriched, ["days", "status", "note"]);
     const sum = await CC.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
   }

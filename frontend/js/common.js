@@ -1,11 +1,31 @@
 window.CC = {
   tokenKey: "cheesecave_token",
+  user: null,
   getToken() { try { return sessionStorage.getItem(this.tokenKey) || ""; } catch (_) { return ""; } },
   setToken(token) {
     try {
       if (token) sessionStorage.setItem(this.tokenKey, token);
       else sessionStorage.removeItem(this.tokenKey);
     } catch (_) {}
+  },
+  esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  },
+  // 温区同码徽：列表停双挂——broken 行红码，绝不显示为绿
+  zoneBadge(r) {
+    if (!r) return '<span class="chip">无温区</span>';
+    const state = r.zone_state || r.health || r.state;
+    if (r.zone_green === true) {
+      const codes = (r.zone_codes && r.zone_codes.length) ? r.zone_codes.join("/") : (r.zone_code || "");
+      return `<span class="chip ok" title="${this.esc(r.zone_summary || r.summary || "")}">温区绿 · ${this.esc(codes)}</span>`;
+    }
+    if (state === "unbound" || (!r.zone_code && !r.code && !(r.codes && r.codes.length))) {
+      return '<span class="chip">未绑温区</span>';
+    }
+    const code = r.zone_code || r.code || (r.codes && r.codes[0]) || "ZONE_UNBIND_AUDIT_MISSING";
+    return `<span class="chip code" title="${this.esc(r.zone_summary || r.summary || "")}">[${this.esc(code)}]</span>`;
   },
   headers(extra) {
     const h = Object.assign({}, extra || {});
@@ -29,6 +49,7 @@ window.CC = {
     let me = null;
     try { me = await this.get("/api/me"); } catch (_) { me = null; }
     if (!me || !me.user) { location.href = "/login"; return; }
+    this.user = me.user;
     const banner = document.getElementById("session-banner");
     if (banner) banner.textContent = me.user.username + " · " + me.user.role + (title ? " · " + title : "");
     if (me.user.role !== "dispatcher") {
@@ -48,7 +69,10 @@ window.CC = {
         return;
       }
       box.innerHTML = `<p class="muted">共 ${data.count} 条</p><ul>` +
-        data.items.slice(0, 12).map(i => `<li><span class="chip warn">${i.kind}</span> ${i.ref} · ${i.text}</li>`).join("") +
+        data.items.slice(0, 12).map(i => {
+          const codeChip = i.code ? ` <span class="chip code">${CC.esc(i.code)}</span>` : "";
+          return `<li><span class="chip warn">${CC.esc(i.kind || "")}</span> ${CC.esc(i.ref || "")}${codeChip} · ${CC.esc(i.text || "")}</li>`;
+        }).join("") +
         "</ul>";
     }).catch((e) => { box.textContent = e.message || String(e); });
   },
@@ -83,8 +107,32 @@ window.CC = {
     if (!el) return;
     if (!rows || !rows.length) { el.innerHTML = "<p class=\"muted\">暂无数据</p>"; return; }
     const keys = prefer && prefer.length ? [...new Set([...prefer, ...Object.keys(rows[0])])] : Object.keys(rows[0]);
-    el.innerHTML = "<table><thead><tr>" + keys.map(k => `<th>${k}</th>`).join("") + "</tr></thead><tbody>" +
-      rows.map(r => "<tr>" + keys.map(k => `<td>${r[k] ?? ""}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+    const cell = (v) => {
+      if (v == null) return "";
+      if (Array.isArray(v)) return CC.esc(v.map(x => (x && typeof x === "object") ? (x.zone_code || x.binding_no || JSON.stringify(x)) : x).join(", "));
+      if (typeof v === "object") return CC.esc(JSON.stringify(v));
+      return CC.esc(v);
+    };
+    el.innerHTML = "<table><thead><tr>" + keys.map(k => `<th>${CC.esc(k)}</th>`).join("") + "</tr></thead><tbody>" +
+      rows.map(r => "<tr>" + keys.map(k => `<td>${cell(r[k])}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+  },
+  // 带温区徽列的表格：cols 为额外列键，zone 列固定插在 rack_no 之后
+  renderZoneTable(el, rows, cols) {
+    if (!el) return;
+    if (!rows || !rows.length) { el.innerHTML = "<p class=\"muted\">暂无数据</p>"; return; }
+    const head = ["id", "单号/架号", "rack_no", "温区核对", ...(cols || [])];
+    el.innerHTML = "<table><thead><tr>" + head.map(h => `<th>${CC.esc(h)}</th>`).join("") + "</tr></thead><tbody>" +
+      rows.map(r => {
+        const mainNo = r.flip_no || r.ripen_no || r.crate_no || r.tank_no || r.curd_no || r.press_no || r.brine_no || r.rack_no || "";
+        const tds = [
+          `<td>${CC.esc(r.id)}</td>`,
+          `<td>${CC.esc(mainNo)}</td>`,
+          `<td>${CC.esc(r.rack_no || "")}</td>`,
+          `<td>${CC.zoneBadge(r)}</td>`,
+          ...(cols || []).map(k => `<td>${(Array.isArray(r[k]) ? CC.esc(r[k].join(", ")) : CC.esc(r[k] ?? ""))}</td>`),
+        ];
+        return "<tr>" + tds.join("") + "</tr>";
+      }).join("") + "</tbody></table>";
   },
   flash(msg, err) {
     const bar = document.getElementById("flash-bar");

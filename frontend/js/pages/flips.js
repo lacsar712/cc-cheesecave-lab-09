@@ -4,7 +4,8 @@
   const title = "翻转巡检";
   async function refresh() {
     const rows = await CC.get(api);
-    CC.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "note"]);
+    // 温区核对列：双挂/缺解绑行显示同码红徽，不得刷成可巡绿
+    CC.renderZoneTable(document.getElementById("data-table"), rows.items || [], ["flip_n", "status", "note"]);
     const sum = await CC.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
   }

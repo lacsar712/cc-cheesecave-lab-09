@@ -18,6 +18,37 @@
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
+      <p class="muted" style="margin-bottom:0">“温区核对”列与审计联查同码：双挂/缺解绑显示红色拒因码，绝不显示为绿。</p>
+    </section>
+    <section class="card">
+      <h2>温区改绑 · 同事务双写（甲路径）/ 意图凭证（乙路径）</h2>
+      <form id="zone-form" class="grid-form" data-write-only>
+        <label>rack_no<input name="rack_no" type="text" required placeholder="如 RACK-01" /></label>
+        <label>目标温区<select name="zone_code" id="zone-code-select" required><option value="">加载温区目录…</option></select></label>
+        <label>改温路径
+          <select name="mode" id="zone-mode">
+            <option value="alpha">甲 · 同事务直改（新绑+旧解绑审计，缺解绑整笔拒）</option>
+            <option value="beta">乙 · 意图凭证（正式零增，稍后升正）</option>
+          </select>
+        </label>
+        <label>note<input name="note" type="text" placeholder="改温说明（可选）" /></label>
+        <button type="submit" id="zone-submit">提交改温</button>
+      </form>
+      <pre id="zone-result" class="mono" style="margin-top:10px"></pre>
+    </section>
+    <section class="card">
+      <h2>架温区详情 · 缺解绑拒因</h2>
+      <div class="row">
+        <label>rack_no / id<input id="detail-ref" placeholder="如 RACK-ALPHA-OK 或数字 id" /></label>
+        <button type="button" id="btn-detail">查详情</button>
+      </div>
+      <div id="detail-box" class="muted" style="margin-top:10px">输入架号后查询：当前温集合、绑定/归档链、解绑审计、拒因账。</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>温区审计附页 · 解绑审计与主表跨表联查</h2><button type="button" id="btn-zone-audit">核审计</button></div>
+      <div id="zone-audit-box" class="muted">点击“核审计”加载全窖联查报告。</div>
+      <h3 style="font-size:14px;margin:14px 0 6px">乙路径待升正凭证</h3>
+      <div id="voucher-box" class="muted">加载中…</div>
     </section>
     <section class="card">
       <h2>本工序写入</h2>
